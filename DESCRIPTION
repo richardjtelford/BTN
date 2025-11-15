@@ -3,7 +3,7 @@ Title: Helper functions to support use of the Bergen Telemetry Network
 Version: 0.0.0.9000
 Authors@R: 
     person("Robert", "Lennox", , "lennox@dal.ca", role = c("aut", "cre"),
-           comment = c(ORCID = "YOUR-ORCID-ID"))
+           comment = c(ORCID = "0000-0003-1010-0577"))
 Description: Provides access to shapefiles for Aurland and Vosso. Imports data from Thelma tbdb databases and helps match detections to receiver and tag metadata stored in google sheets.
 License: CC0
 Encoding: UTF-8

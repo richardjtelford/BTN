@@ -9,7 +9,7 @@
 Provides access to shapefiles for Aurland and Vosso. Imports data from Thelma tbdb databases and helps match detections to receiver and tag metadata stored in google sheets.
 }
 \author{
-\strong{Maintainer}: Robert Lennox \email{lennox@dal.ca} (\href{https://orcid.org/YOUR-ORCID-ID}{ORCID})
+\strong{Maintainer}: Robert Lennox \email{lennox@dal.ca} (\href{https://orcid.org/0000-0003-1010-0577}{ORCID})
 
 }
 \keyword{internal}
