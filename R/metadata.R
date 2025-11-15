@@ -18,9 +18,8 @@ smoltify <- function(meta, receivers, detections) {
     sf::st_as_sf(coords = c("lon", "lat")) |>
     sf::st_set_crs(4326) |>
     sf::st_transform(32633) |>
-    methods::as("Spatial") |>
-    as_tibble() |>
-    rename(lon = .data$coords.x1, lat = .data$coords.x2)
+    (\(x) {bind_cols(sf::st_drop_geometry(x), sf::st_coordinates(x))})()
+    rename(lon = .data$X, lat = .data$Y)
 
   receiver_locations <- seq.Date(as.Date("2020-01-01"), as.Date(Sys.Date()),
     by = "day"
