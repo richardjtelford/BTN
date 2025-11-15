@@ -15,7 +15,6 @@ Imports:
     DBI,
     data.table,
     sf,
-    beepr,
     testthat,
     methods,
     lubridate,

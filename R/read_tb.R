@@ -10,7 +10,7 @@
 #' @export
 
 hatch <- function(tbdb_file) {
-  con <- DBI::dbConnect(RSQLite::SQLite(), dbname = tbdb_file)
+
 
   # To see all available tables:
   # print(DBI::dbListObjects(con))
@@ -61,8 +61,6 @@ hatch <- function(tbdb_file) {
       by = c("dti", "serial")
     ) |>
     dplyr::select(-.data$dti)
-  list(d = dets)
 
-  beepr::beep(2)
-  return(dets)
+  dets
 }
