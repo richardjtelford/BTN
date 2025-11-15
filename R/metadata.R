@@ -9,13 +9,10 @@
 #' @param receivers is an object brought in from the receivers sheet using the gsheet::gsheet2tbl function
 #' @export
 
-if (getRversion() >= "2.15.1") utils::globalVariables(c("."))
-
 smoltify <- function(meta, receivers, detections) {
-
   m <- meta |>
-    dplyr::mutate(ID = as.numeric(.data$ID)) |>
-    dplyr::distinct(
+    mutate(ID = as.numeric(.data$ID)) |>
+    distinct(
       .data$Vendor,
       .data$tagCodeType,
       .data$ID,
@@ -25,25 +22,25 @@ smoltify <- function(meta, receivers, detections) {
       .data$eq_depth,
       .data$eq_accel
     ) |>
-    dplyr::mutate(n_ID = n_ID - 1) |>
-    dplyr::mutate(ID2 = dplyr::case_when(.data$n_ID == 0 ~
+    mutate(n_ID = n_ID - 1) |>
+    mutate(ID2 = case_when(.data$n_ID == 0 ~
       NA_real_, .data$n_ID > 0 ~ ID + 1)) |>
-    dplyr::mutate(ID3 = dplyr::case_when(.data$n_ID >=
+    mutate(ID3 = case_when(.data$n_ID >=
       2 ~ .data$ID + 2, T ~ NA_real_)) |>
-    dplyr::mutate(ID4 = dplyr::case_when(.data$n_ID ==
+    mutate(ID4 = case_when(.data$n_ID ==
       3 ~ .data$ID + 3, T ~ NA_real_)) |>
-    dplyr::mutate(ID3 = dplyr::case_when(.data$n_ID >=
+    mutate(ID3 = case_when(.data$n_ID >=
       2 ~ .data$ID + 2, T ~ NA_real_)) |>
-    dplyr::mutate(oid = .data$ID) |>
-    dplyr::select(-.data$n_ID) |>
+    mutate(oid = .data$ID) |>
+    select(-.data$n_ID) |>
     tidyr::gather(
       key, value,
       -oid, -Vendor
     ) |>
-    dplyr::rename(ID = oid) |>
+    rename(ID = oid) |>
     right_join(meta |>
       mutate(ID = as.numeric(.data$ID))) |>
-    dplyr::mutate(key = case_when(
+    mutate(key = case_when(
       grepl("-AT", .data$Transmitter) & value - ID == 0 ~ "temp",
       grepl("A-LP", .data$Transmitter) ~ "accel",
       grepl("-AT", .data$Transmitter) & value - ID == 1 ~ "accel",
@@ -69,8 +66,8 @@ smoltify <- function(meta, receivers, detections) {
       grepl("-D", .data$Transmitter) & value - ID == 0 ~ "depth",
       !grepl("-", .data$Transmitter) ~ "ID"
     )) |>
-    dplyr::filter(!is.na(.data$key) | .data$Vendor == "Vemco") |>
-    dplyr::rename(
+    filter(!is.na(.data$key) | .data$Vendor == "Vemco") |>
+    rename(
       sensor = .data$key, oid = .data$ID,
       ID = .data$value
     ) |>
@@ -79,47 +76,47 @@ smoltify <- function(meta, receivers, detections) {
       .data$fatedate,
       c("dmy", "dmy_HM")
     )) |>
-    dplyr::rename(Project = "\nProject")
+    rename(Project = "\nProject")
 
 
   rec <- receivers |>
     as_tibble() |>
-    dplyr::filter(!is.na(.data$lon)) |>
+    filter(!is.na(.data$lon)) |>
     sf::st_as_sf(., coords = c("lon", "lat")) |>
     sf::st_set_crs(4326) |>
     sf::st_transform(32633) |>
     methods::as(., "Spatial") |>
     as_tibble() |>
-    dplyr::rename(lon = .data$coords.x1, lat = .data$coords.x2)
+    rename(lon = .data$coords.x1, lat = .data$coords.x2)
 
   receiver_locations <- seq.Date(as.Date("2020-01-01"), as.Date(Sys.Date()),
     by = "day"
   ) |>
     tidyr::expand_grid(., rec) |>
-    dplyr::mutate(end = dplyr::case_when(.data$end ==
+    mutate(end = case_when(.data$end ==
       "" | is.na(.data$end) ~ Sys.Date(), T ~ lubridate::dmy(.data$end))) |>
-    dplyr::rename(value = 1) |>
-    dplyr::filter(.data$value >
+    rename(value = 1) |>
+    filter(.data$value >
       lubridate::dmy(.data$start) & .data$value < .data$end) |>
-    dplyr::select(
+    select(
       .data$value, .data$Receiver, .data$Station,
       .data$Habitat, .data$depth, .data$sync, .data$lon,
       .data$lat
     ) |>
-    dplyr::rename(dti = .data$value, serial = .data$Receiver)
+    rename(dti = .data$value, serial = .data$Receiver)
 
   redeploys <- m |>
-    dplyr::filter(.data$redeploy == T) |>
+    filter(.data$redeploy == T) |>
     distinct(.data$ID, .data$dmy)
 
   dets <- detections |>
-    dplyr::mutate(dti = lubridate::date(.data$dt)) |>
+    mutate(dti = lubridate::date(.data$dt)) |>
     left_join(receiver_locations, by = c("serial", "dti")) |>
-    dplyr::left_join(
+    left_join(
       m |>
-        dplyr::filter(is.na(redeploy)) |>
-        dplyr::mutate(ID = as.integer(ID)) |>
-        dplyr::rename(Project = 5) |> dplyr::select(ID,
+        filter(is.na(redeploy)) |>
+        mutate(ID = as.integer(ID)) |>
+        rename(Project = 5) |> select(ID,
           oid, tagCodeType, dmy, sensor, Spp, TL, Angler, fate,
           fatedate, Sex, Project, Transmitter,
           cs = "Capture site",
@@ -127,20 +124,20 @@ smoltify <- function(meta, receivers, detections) {
         ),
       by = c("ID", "tagCodeType")
     ) |>
-    dplyr::filter(lubridate::date(.data$dt) >= .data$dmy) |>
-    dplyr::filter(.data$dt < fatedate | is.na(.data$fatedate)) |>
+    filter(lubridate::date(.data$dt) >= .data$dmy) |>
+    filter(.data$dt < fatedate | is.na(.data$fatedate)) |>
     bind_rows(detections |>
-      dplyr::filter(ID %in% redeploys$ID) |>
+      filter(ID %in% redeploys$ID) |>
       left_join(redeploys) |>
-      dplyr::filter(lubridate::date(.data$dt) >= dmy) |>
-      dplyr::select(-.data$dmy) |>
-      dplyr::mutate(dti = lubridate::date(.data$dt)) |>
+      filter(lubridate::date(.data$dt) >= dmy) |>
+      select(-.data$dmy) |>
+      mutate(dti = lubridate::date(.data$dt)) |>
       left_join(receiver_locations, by = c("serial", "dti")) |>
-      dplyr::left_join(
+      left_join(
         m |>
-          dplyr::filter(.data$redeploy == T) |>
-          dplyr::mutate(ID = as.integer(ID)) |>
-          dplyr::rename(Project = 5) |> dplyr::select(ID,
+          filter(.data$redeploy == T) |>
+          mutate(ID = as.integer(ID)) |>
+          rename(Project = 5) |> select(ID,
             oid, tagCodeType, dmy, sensor, Spp, TL, Angler, fate,
             fatedate, Sex, Project, Transmitter,
             cs = "Capture site",
@@ -148,8 +145,8 @@ smoltify <- function(meta, receivers, detections) {
           ),
         by = c("ID", "tagCodeType")
       ) |>
-      dplyr::filter(lubridate::date(.data$dt) >= .data$dmy) |>
-      dplyr::filter(.data$dt < fatedate | is.na(.data$fatedate)))
+      filter(lubridate::date(.data$dt) >= .data$dmy) |>
+      filter(.data$dt < fatedate | is.na(.data$fatedate)))
 
   dets <- dets |>
     mutate(Data = case_when(
@@ -158,7 +155,7 @@ smoltify <- function(meta, receivers, detections) {
       sensor == "accel" ~ (Data / 255) * eq_accel,
       sensor == "temp" ~ (Data / 255) * eq_temp, T ~ Data
     )) |>
-    dplyr::select(-eq_temp, -eq_accel, -eq_depth)
+    select(-eq_temp, -eq_accel, -eq_depth)
 
   return(dets)
 }
