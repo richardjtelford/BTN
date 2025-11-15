@@ -12,12 +12,6 @@
 if (getRversion() >= "2.15.1") utils::globalVariables(c("."))
 
 smoltify <- function(meta, receivers, detections) {
-  ID <- n_ID <- key <- value <- Vendor <- Transmitter <- tagCodeType <- NULL
-  oid <- lon <- lat <- value <- start <- end <- NULL
-  Station <- Receiver <- Habitat <- dmy <- sensor <- Spp <- NULL
-  Angler <- Project <- fate <- fatedate <- TL <- NULL
-
-
 
   m <- meta |>
     dplyr::mutate(ID = as.numeric(.data$ID)) |>

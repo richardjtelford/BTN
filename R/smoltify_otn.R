@@ -14,10 +14,6 @@ if (getRversion() >= "2.15.1") utils::globalVariables(c("."))
 
 
 smoltify_otn <- function(meta, receivers, detections) {
-  ID <- n_ID <- key <- value <- Vendor <- Transmitter <- tagCodeType <- NULL
-  oid <- lon <- lat <- value <- start <- end <- NULL
-  Station <- Receiver <- Habitat <- dmy <- sensor <- SCIENTIFIC_NAME <- NULL
-  Angler <- Project <- fate <- fatedate <- TL <- NULL
 
   meta <- meta |>
     dplyr::rename(
