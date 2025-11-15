@@ -1,17 +1,13 @@
 #'
 #' functions to get receiver and tagging metadata into session
 #'
-#' @name smoltify_otn for when you do not want to eliminate the dead fish
-#' @import data.table
+#' @details smoltify_otn for when you do not want to eliminate the dead fish
+#'
 #' @import dplyr
 #' @import tidyr
 #' @param meta is an object brought in from the tagging metadata using the gsheet::gsheet2tbl function
 #' @param receivers is an object brought in from the receivers sheet using the gsheet::gsheet2tbl function
 #' @export
-
-if (getRversion() >= "2.15.1") utils::globalVariables(c("."))
-
-
 
 smoltify_otn <- function(meta, receivers, detections) {
 

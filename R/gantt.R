@@ -2,7 +2,6 @@
 #' functions to get receiver and tagging metadata into session
 #'
 #' @name gantt
-#' @import data.table
 #' @import dplyr
 #' @import tidyr
 #' @param url is the google sheet loaded by gsheet::gsheet2tbl function
@@ -10,8 +9,6 @@
 #' @param m is the starting month of the project
 #' @param slice is the number of rows to use in the gantt chart
 #' @export
-
-if (getRversion() >= "2.15.1") utils::globalVariables(c("."))
 
 gantt <- function(url, y, m, slice) {
   url <- url

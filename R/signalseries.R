@@ -2,7 +2,6 @@
 #' functions to get receiver and tagging metadata into session
 #'
 #' @name signalSeries
-#' @import data.table
 #' @import dplyr
 #' @import tidyr
 #' @param data The data
@@ -12,7 +11,6 @@
 #' @param from from
 #' @export
 
-if (getRversion() >= "2.15.1") utils::globalVariables(c("."))
 
 signalSeries <- function(data, positions., units, units.position, from = 1,
                          by = 1) {
