@@ -3,14 +3,14 @@
 setwd("C:/Users/rb501745/OneDrive - Dalhousie University/BTN/BTN/data-raw")
 
 osterfjord<-sf::st_read("fjord.shp")
-usethis::use_data(osterfjord, overwrite = TRUE) %>%
+usethis::use_data(osterfjord, overwrite = TRUE) |>
   sf::st_transform(32633)
 
 vosso<-sf::st_read("Boniteringspolygon.shp")
-usethis::use_data(vosso, overwrite = TRUE) %>%
+usethis::use_data(vosso, overwrite = TRUE) |>
   sf::st_transform(32633)
 
-suldal<-sf::st_read("suldalmap.kml") %>% dplyr::select(Name)
+suldal<-sf::st_read("suldalmap.kml") |> dplyr::select(Name)
 usethis::use_data(vosso, overwrite = TRUE)
 
 aurland<-sf::st_read("aurland.shp")
@@ -43,9 +43,9 @@ require(tidyverse)
 require(sf)
 require(rnaturalearth)
 require(rnaturalearthhires)
-no<-rnaturalearthhires::countries10 %>%
-  dplyr::filter(SOV_A3=="NOR") %>%
-  st_as_sf() %>%
+no<-rnaturalearthhires::countries10 |>
+  dplyr::filter(SOV_A3=="NOR") |>
+  st_as_sf() |>
   st_crop(ymin=57, ymax=72, xmin=5, xmax=32)
 
 usethis::use_data(no, overwrite=T)

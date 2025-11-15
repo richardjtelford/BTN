@@ -3,7 +3,6 @@
 #'
 #' @name signalSeries
 #' @import data.table
-#' @import magrittr
 #' @import dplyr
 #' @import tidyr
 #' @param data

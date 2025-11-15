@@ -3,7 +3,6 @@
 #'
 #' @name gantt
 #' @import data.table
-#' @import magrittr
 #' @import dplyr
 #' @import tidyr
 #' @param url is the google sheet loaded by gsheet::gsheet2tbl function
@@ -16,7 +15,7 @@ if(getRversion() >= "2.15.1")  utils::globalVariables(c("."))
 
 gantt<-function(url, y, m, slice){
   url<-url
-gantt<-gsheet::gsheet2tbl(url) %>%
+gantt<-gsheet::gsheet2tbl(url) |>
   dplyr::arrange(activity)
 g<-function (project, spots = NULL, by_date = FALSE, exact_date = FALSE,
              project_start_date = Sys.Date(), colour_palette = wesanderson::wes_palette("Darjeeling1"),
@@ -28,16 +27,16 @@ g<-function (project, spots = NULL, by_date = FALSE, exact_date = FALSE,
     colour_palette <- rep(colour_palette, length(unique(project$wp)))[1:length(unique(project$wp))]
   }
   if (by_date == FALSE) {
-    df <- project %>% dplyr::mutate(start_date = as.numeric(start_date),
+    df <- project |> dplyr::mutate(start_date = as.numeric(start_date),
                                     end_date = as.numeric(end_date))
     if (sum(is.na(df$start_date)) == nrow(df)) {
       stop("Make sure that the input data are properly formatted and/or you have selected the right paramaters.")
     }
     start_yearmon <- zoo::as.yearmon(project_start_date) -
       (1/12)
-    df_yearmon <- df %>% dplyr::mutate(start_date_yearmon = start_yearmon +
+    df_yearmon <- df |> dplyr::mutate(start_date_yearmon = start_yearmon +
                                          (1/12) * start_date, end_date_yearmon = start_yearmon +
-                                         (1/12) * zoo::as.yearmon(end_date)) %>% dplyr::transmute(wp = as.character(wp),
+                                         (1/12) * zoo::as.yearmon(end_date)) |> dplyr::transmute(wp = as.character(wp),
                                                                                                   activity = as.character(activity), start_date = zoo::as.Date(start_date_yearmon,
                                                                                                                                                                frac = 0), end_date = zoo::as.Date(end_date_yearmon,
                                                                                                                                                                                                   frac = 1))
@@ -46,8 +45,8 @@ g<-function (project, spots = NULL, by_date = FALSE, exact_date = FALSE,
     if (exact_date == TRUE) {
     }
     else {
-      df_yearmon <- project %>% dplyr::mutate(start_date_yearmon = zoo::as.yearmon(start_date),
-                                              end_date_yearmon = zoo::as.yearmon(end_date)) %>%
+      df_yearmon <- project |> dplyr::mutate(start_date_yearmon = zoo::as.yearmon(start_date),
+                                              end_date_yearmon = zoo::as.yearmon(end_date)) |>
         dplyr::transmute(wp = as.character(wp), activity = as.character(activity),
                          start_date = zoo::as.Date(start_date_yearmon,
                                                    frac = 0), end_date = zoo::as.Date(end_date_yearmon,
@@ -55,10 +54,10 @@ g<-function (project, spots = NULL, by_date = FALSE, exact_date = FALSE,
     }
   }
   if (exact_date == TRUE) {
-    df <- project %>% dplyr::mutate(start_date = as.Date(start_date),
+    df <- project |> dplyr::mutate(start_date = as.Date(start_date),
                                     end_date = as.Date(end_date), wp = as.character(wp),
                                     activity = as.character(activity))
-    df_yearmon <- df %>% dplyr::mutate(start_date =
+    df_yearmon <- df |> dplyr::mutate(start_date =
                                          zoo::as.Date(zoo::as.yearmon(start_date),
                                                       frac = 0),
                                        end_date = zoo::as.Date(zoo::as.yearmon(end_date),
@@ -83,21 +82,21 @@ g<-function (project, spots = NULL, by_date = FALSE, exact_date = FALSE,
   date_breaks_y <- seq.Date(from = lubridate::floor_date(x = min(df_yearmon[["start_date"]]),
                                                          unit = "year"), to = lubridate::ceiling_date(x = max(df_yearmon[["end_date"]]),
                                                                                                       unit = "year"), by = "1 year")
-  df_levels <- rev(df_yearmon %>% dplyr::select(wp, activity) %>%
-                     t() %>% as.character() %>% unique())
+  df_levels <- rev(df_yearmon |> dplyr::select(wp, activity) |>
+                     t() |> as.character() |> unique())
   if (exact_date == TRUE) {
-    df_yearmon_fct <- dplyr::bind_rows(activity = df, wp = df %>%
-                                         dplyr::group_by(wp) %>% dplyr::summarise(activity = unique(wp),
+    df_yearmon_fct <- dplyr::bind_rows(activity = df, wp = df |>
+                                         dplyr::group_by(wp) |> dplyr::summarise(activity = unique(wp),
                                                                                   start_date = min(start_date), end_date = max(end_date)),
-                                       .id = "type") %>% dplyr::mutate(activity = factor(x = activity,
-                                                                                         levels = df_levels)) %>% dplyr::arrange(activity)
+                                       .id = "type") |> dplyr::mutate(activity = factor(x = activity,
+                                                                                         levels = df_levels)) |> dplyr::arrange(activity)
   }
   else {
     df_yearmon_fct <- dplyr::bind_rows(activity = df_yearmon,
-                                       wp = df_yearmon %>% dplyr::group_by(wp) %>% dplyr::summarise(activity = unique(wp),
+                                       wp = df_yearmon |> dplyr::group_by(wp) |> dplyr::summarise(activity = unique(wp),
                                                                                                     start_date = min(start_date), end_date = max(end_date)),
-                                       .id = "type") %>% dplyr::mutate(activity = factor(x = activity,
-                                                                                         levels = df_levels)) %>% dplyr::arrange(activity)
+                                       .id = "type") |> dplyr::mutate(activity = factor(x = activity,
+                                                                                         levels = df_levels)) |> dplyr::arrange(activity)
   }
   gg_gantt <- ggplot2::ggplot(data = df_yearmon_fct, mapping = ggplot2::aes(x = start_date,
                                                                             y = activity, xend = end_date, yend = activity, colour = wp)) +
@@ -113,7 +112,7 @@ g<-function (project, spots = NULL, by_date = FALSE, exact_date = FALSE,
                                                colour = "gray50")
   }
   gg_gantt <- gg_gantt + ggplot2::geom_segment(data = df_yearmon_fct,
-                                               lineend = "round", size = size_activity) + ggplot2::geom_segment(data = df_yearmon_fct %>%
+                                               lineend = "round", size = size_activity) + ggplot2::geom_segment(data = df_yearmon_fct |>
                                                                                                                   dplyr::filter(type == "wp"), lineend = "round",
                                                                                                                 size = size_wp)
   if (month_number == TRUE) {
@@ -130,17 +129,17 @@ g<-function (project, spots = NULL, by_date = FALSE, exact_date = FALSE,
   gg_gantt <- suppressWarnings(gg_gantt + ggplot2::scale_y_discrete("") +
                                  ggplot2::theme_minimal() + ggplot2::scale_colour_manual(values = colour_palette) +
                                  ggplot2::theme(text = ggplot2::element_text(family = font_family),
-                                                axis.text.y.left = ggplot2::element_text(face = ifelse(test = df_yearmon_fct %>%
-                                                                                                         dplyr::distinct(activity, wp, type) %>% dplyr::pull(type) ==
+                                                axis.text.y.left = ggplot2::element_text(face = ifelse(test = df_yearmon_fct |>
+                                                                                                         dplyr::distinct(activity, wp, type) |> dplyr::pull(type) ==
                                                                                                          "wp", yes = "bold", no = "plain"),
                                                                                          size = ggplot2::rel(size_text_relative)), axis.text.x = ggplot2::element_text(size = ggplot2::rel(size_text_relative)),
                                                 legend.position = "none"))
   if (is.null(spots) == FALSE) {
     if (is.data.frame(spots) == TRUE) {
       if (by_date == FALSE) {
-        spots_date <- spots %>% tidyr::drop_na() %>%
+        spots_date <- spots |> tidyr::drop_na() |>
           dplyr::mutate(spot_date = as.numeric(spot_date),
-                        activity = as.character(activity), spot_type = as.character(spot_type)) %>%
+                        activity = as.character(activity), spot_type = as.character(spot_type)) |>
           dplyr::mutate(activity = factor(x = activity,
                                           levels = df_levels), spot_date = zoo::as.Date(start_yearmon +
                                                                                           (1/12) * zoo::as.yearmon(spot_date), frac = 0.5),
@@ -148,14 +147,14 @@ g<-function (project, spots = NULL, by_date = FALSE, exact_date = FALSE,
       }
       else {
         if (exact_date == TRUE) {
-          spots_date <- spots %>% tidyr::drop_na() %>%
-            dplyr::mutate(activity = as.character(activity)) %>%
+          spots_date <- spots |> tidyr::drop_na() |>
+            dplyr::mutate(activity = as.character(activity)) |>
             dplyr::mutate(activity = factor(x = activity,
                                             levels = df_levels), spot_date = as.Date(spot_date),
                           end_date = as.Date(NA), wp = NA)
         }
         else {
-          spots_date <- spots %>% tidyr::drop_na() %>%
+          spots_date <- spots |> tidyr::drop_na() |>
             dplyr::mutate(activity = factor(x = activity,
                                             levels = df_levels), spot_date = zoo::as.Date(zoo::as.yearmon(spot_date),
                                                                                           frac = 0.5), end_date = as.Date(NA), wp = NA)
@@ -171,8 +170,8 @@ g<-function (project, spots = NULL, by_date = FALSE, exact_date = FALSE,
   return(gg_gantt)
 }
 
-gantt<-gantt %>%
-  dplyr::select(1:4) %>%
+gantt<-gantt |>
+  dplyr::select(1:4) |>
   dplyr::slice(1:slice)
 
 

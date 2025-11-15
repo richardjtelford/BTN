@@ -3,7 +3,6 @@
 #'
 #' @name hatch
 #' @import data.table
-#' @import magrittr
 #' @import dplyr
 #' @import tidyr
 #' @import DBI
@@ -41,17 +40,17 @@ con = DBI::dbConnect(RSQLite::SQLite(), dbname = tbdb_file)
 
   DBI::dbDisconnect(con)
 
-  dets<- detections %>%
-    dplyr::mutate(dt=lubridate::with_tz(.data$dt_utc, "Europe/Oslo")) %>%
+  dets<- detections |>
+    dplyr::mutate(dt=lubridate::with_tz(.data$dt_utc, "Europe/Oslo")) |>
     dplyr::select(.data$dt, .data$dt_utc, .data$epo, .data$frac,
-                  .data$serial, .data$tagCodeType, .data$ID, .data$Data) %>%
-    dplyr::mutate(dti=lubridate::round_date(.data$dt, "10 mins")) %>%
-    dplyr::left_join(sensors %>%
-                       dplyr::mutate(dt=lubridate::with_tz(.data$dt_utc, "Europe/Oslo")) %>%
-                       dplyr::select(.data$dt, .data$serial, .data$temperature, .data$noise) %>%
-                       dplyr::mutate(dti=lubridate::round_date(.data$dt, "10 mins")) %>%
+                  .data$serial, .data$tagCodeType, .data$ID, .data$Data) |>
+    dplyr::mutate(dti=lubridate::round_date(.data$dt, "10 mins")) |>
+    dplyr::left_join(sensors |>
+                       dplyr::mutate(dt=lubridate::with_tz(.data$dt_utc, "Europe/Oslo")) |>
+                       dplyr::select(.data$dt, .data$serial, .data$temperature, .data$noise) |>
+                       dplyr::mutate(dti=lubridate::round_date(.data$dt, "10 mins")) |>
                        dplyr::select(-.data$dt),
-                     by=c("dti", "serial")) %>%
+                     by=c("dti", "serial")) |>
     dplyr::select(-.data$dti)
   list(d=dets)
 
