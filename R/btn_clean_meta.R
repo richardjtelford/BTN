@@ -3,6 +3,7 @@
 #' @param meta Metadata
 #'
 #' @importFrom dplyr mutate distinct select rename right_join case_when
+#' @importFrom tidyr pivot_longer
 btn_clean_meta <- function(meta) {
   m <- meta |>
     mutate(ID = as.numeric(.data$ID)) |>
@@ -26,9 +27,9 @@ btn_clean_meta <- function(meta) {
       oid = .data$ID
     ) |>
     select(-.data$n_ID) |>
-    tidyr::gather(
-      key, value,
-      -oid, -Vendor
+    pivot_longer(
+      -c("oid", "Vendor"),
+      names_to = "key", values_to = "value",
     ) |>
     rename(ID = .data$oid) |>
     right_join(meta |>
