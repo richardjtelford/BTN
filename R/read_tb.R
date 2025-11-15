@@ -28,15 +28,6 @@ hatch <- function(tbdb_file) {
       dt_utc = sql("datetime(epo, 'unixepoch')")
     )
 
-  #   mutate(dt = lubridate::with_tz(.data$dt_utc, "Europe/Oslo")) |>
-  #   select(
-  #     .data$dt, .data$dt_utc, .data$epo, .data$frac,
-  #     .data$serial, .data$tagCodeType, .data$ID, .data$Data
-  #   ) |>
-  #   mutate(dti = lubridate::round_date(.data$dt, "10 mins"))
-
-
-  {
     sensors <- tbl(con, "TbrSensorReadings") |>
       select(
         serial = "tbrSerialNo",
@@ -49,7 +40,6 @@ hatch <- function(tbdb_file) {
       mutate(
         dti = dt_sec_utc - dt_sec_utc %% 600
       )
-  }
 
   dets <- left_join(detections, sensors,
     by = c("dti", "serial")
