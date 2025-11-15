@@ -5,11 +5,11 @@
 #' @import data.table
 #' @import dplyr
 #' @import tidyr
-#' @param data
-#' @param positions
-#' @param units
-#' @param units.position
-#' @param from
+#' @param data The data
+#' @param positions the positions
+#' @param units units
+#' @param units.position units.position
+#' @param from from
 #' @export
 
 if (getRversion() >= "2.15.1") utils::globalVariables(c("."))
