@@ -2,7 +2,6 @@
 #' functions to get receiver and tagging metadata into session
 #'
 #' @name smoltify
-#' @import data.table
 #' @import dplyr
 #' @import tidyr
 #' @param meta is an object brought in from the tagging metadata using the gsheet::gsheet2tbl function
@@ -22,16 +21,15 @@ smoltify <- function(meta, receivers, detections) {
       .data$eq_depth,
       .data$eq_accel
     ) |>
-    mutate(n_ID = n_ID - 1) |>
-    mutate(ID2 = case_when(.data$n_ID == 0 ~
-      NA_real_, .data$n_ID > 0 ~ ID + 1)) |>
-    mutate(ID3 = case_when(.data$n_ID >=
-      2 ~ .data$ID + 2, T ~ NA_real_)) |>
-    mutate(ID4 = case_when(.data$n_ID ==
-      3 ~ .data$ID + 3, T ~ NA_real_)) |>
-    mutate(ID3 = case_when(.data$n_ID >=
-      2 ~ .data$ID + 2, T ~ NA_real_)) |>
-    mutate(oid = .data$ID) |>
+    mutate(
+      n_ID = n_ID - 1,
+      ID2 = case_when(.data$n_ID == 0 ~ NA_real_,
+                           .data$n_ID > 0 ~ ID + 1),
+      ID3 = case_when(.data$n_ID >= 2 ~ .data$ID + 2, .default = NA),
+      ID4 = case_when(.data$n_ID == 3 ~ .data$ID + 3, .default = NA),
+      ID3 = case_when(.data$n_ID >= 2 ~ .data$ID + 2, .default = NA),
+      oid = .data$ID
+    ) |>
     select(-.data$n_ID) |>
     tidyr::gather(
       key, value,
@@ -82,19 +80,20 @@ smoltify <- function(meta, receivers, detections) {
   rec <- receivers |>
     as_tibble() |>
     filter(!is.na(.data$lon)) |>
-    sf::st_as_sf(., coords = c("lon", "lat")) |>
+    sf::st_as_sf(coords = c("lon", "lat")) |>
     sf::st_set_crs(4326) |>
     sf::st_transform(32633) |>
-    methods::as(., "Spatial") |>
+    methods::as("Spatial") |>
     as_tibble() |>
     rename(lon = .data$coords.x1, lat = .data$coords.x2)
 
   receiver_locations <- seq.Date(as.Date("2020-01-01"), as.Date(Sys.Date()),
     by = "day"
   ) |>
-    tidyr::expand_grid(., rec) |>
-    mutate(end = case_when(.data$end ==
-      "" | is.na(.data$end) ~ Sys.Date(), T ~ lubridate::dmy(.data$end))) |>
+    tidyr::expand_grid(rec) |>
+    mutate(end = case_when(
+      .data$end == "" | is.na(.data$end) ~ Sys.Date(),
+      .default = lubridate::dmy(.data$end))) |>
     rename(value = 1) |>
     filter(.data$value >
       lubridate::dmy(.data$start) & .data$value < .data$end) |>
@@ -106,7 +105,7 @@ smoltify <- function(meta, receivers, detections) {
     rename(dti = .data$value, serial = .data$Receiver)
 
   redeploys <- m |>
-    filter(.data$redeploy == T) |>
+    filter(.data$redeploy) |>
     distinct(.data$ID, .data$dmy)
 
   dets <- detections |>
@@ -116,7 +115,8 @@ smoltify <- function(meta, receivers, detections) {
       m |>
         filter(is.na(redeploy)) |>
         mutate(ID = as.integer(ID)) |>
-        rename(Project = 5) |> select(ID,
+        rename(Project = 5) |>
+        select(ID,
           oid, tagCodeType, dmy, sensor, Spp, TL, Angler, fate,
           fatedate, Sex, Project, Transmitter,
           cs = "Capture site",
@@ -135,7 +135,7 @@ smoltify <- function(meta, receivers, detections) {
       left_join(receiver_locations, by = c("serial", "dti")) |>
       left_join(
         m |>
-          filter(.data$redeploy == T) |>
+          filter(.data$redeploy) |>
           mutate(ID = as.integer(ID)) |>
           rename(Project = 5) |> select(ID,
             oid, tagCodeType, dmy, sensor, Spp, TL, Angler, fate,
@@ -153,9 +153,10 @@ smoltify <- function(meta, receivers, detections) {
       eq_depth == 1000 & sensor == "depth" ~ ((Data * 25) - 1000) * 0.01,
       eq_depth != 1000 & sensor == "depth" ~ (Data / 255) * eq_depth,
       sensor == "accel" ~ (Data / 255) * eq_accel,
-      sensor == "temp" ~ (Data / 255) * eq_temp, T ~ Data
+      sensor == "temp" ~ (Data / 255) * eq_temp,
+      .default = Data
     )) |>
     select(-eq_temp, -eq_accel, -eq_depth)
 
-  return(dets)
+  dets
 }
