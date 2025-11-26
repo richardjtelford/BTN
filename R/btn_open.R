@@ -6,7 +6,7 @@
 #' @returns Database connection
 #' @export
 
-btn_open <- function(path){
+btn_open <- function(path) {
   con <- DBI::dbConnect(RSQLite::SQLite(), dbname = path)
   con
 }
@@ -15,6 +15,6 @@ btn_open <- function(path){
 #' @param con Connection to thelma database made with `btn_open`.
 #' @export
 
-btn_close <- function(con){
+btn_close <- function(con) {
   DBI::dbDisconnect(con)
 }
