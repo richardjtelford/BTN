@@ -3,7 +3,7 @@
 #'
 #' @name smoltify
 #' @importFrom dplyr mutate distinct case_when rename select right_join filter left_join bind_rows
-#' @import tidyr
+#' @importFrom tidyr expand_grid
 #' @param meta is an object brought in from the tagging metadata using the gsheet::gsheet2tbl function
 #' @param receivers is an object brought in from the receivers sheet using the gsheet::gsheet2tbl function
 #' @export
@@ -24,7 +24,7 @@ smoltify <- function(meta, receivers, detections) {
   receiver_locations <- seq.Date(as.Date("2020-01-01"), as.Date(Sys.Date()),
     by = "day"
   ) |>
-    tidyr::expand_grid(rec) |>
+    expand_grid(rec) |>
     mutate(end = case_when(
       .data$end == "" | is.na(.data$end) ~ Sys.Date(),
       .default = lubridate::dmy(.data$end))) |>
@@ -32,13 +32,12 @@ smoltify <- function(meta, receivers, detections) {
     filter(.data$value >
       lubridate::dmy(.data$start) & .data$value < .data$end) |>
     select(
-      .data$value, .data$Receiver, .data$Station,
+      dti = .data$value, serial = .data$Receiver, .data$Station,
       .data$Habitat, .data$depth, .data$sync, .data$lon,
       .data$lat
-    ) |>
-    rename(dti = .data$value, serial = .data$Receiver)
+    )
 
-  redeploys <- m |>
+  redeploys <- meta |>
     filter(.data$redeploy) |>
     distinct(.data$ID, .data$dmy)
 
@@ -46,7 +45,7 @@ smoltify <- function(meta, receivers, detections) {
     mutate(dti = lubridate::date(.data$dt)) |>
     left_join(receiver_locations, by = c("serial", "dti")) |>
     left_join(
-      m |>
+      meta |>
         filter(is.na(redeploy)) |>
         mutate(ID = as.integer(ID)) |>
         rename(Project = 5) |>
@@ -68,7 +67,7 @@ smoltify <- function(meta, receivers, detections) {
       mutate(dti = lubridate::date(.data$dt)) |>
       left_join(receiver_locations, by = c("serial", "dti")) |>
       left_join(
-        m |>
+        meta |>
           filter(.data$redeploy) |>
           mutate(ID = as.integer(ID)) |>
           rename(Project = 5) |> select(ID,
